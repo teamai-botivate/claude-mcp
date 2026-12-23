@@ -25,7 +25,7 @@ Claude setup ke steps khud chalayega aur jahan aapki zarurat hogi wahan ruk ke b
 ```
 CLIENT_SETUP.md          step-by-step guide (insaano ke liye)
 AGENT_SETUP.md           checklist jo Claude follow karta hai
-supabase/migrations/     database (001..006, isi order me)
+supabase/migrations/     database (001..007, isi order me)
 supabase/functions/tender-mcp/   server (Edge Function)
 ```
 

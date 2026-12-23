@@ -38,7 +38,7 @@ Supabase Database + Storage  ---- tender, eligibility, documents, files, sab kuc
 2. Naam: `tender-claude` (kuch bhi chalega). Database password likh ke rakh lo. Region: Mumbai (South Asia) best hai.
 3. Project ban jaye to **Project Settings → General** me **Reference ID** copy karke rakh lo (jaise `abcdefghijklmnop`). Isse neeche `<REF>` likha hai.
 
-### Step 2 — Database tables banao (6 SQL files, is order me)
+### Step 2 — Database tables banao (7 SQL files, is order me)
 1. Supabase dashboard me **SQL Editor → New query** kholo.
 2. Folder `claude-mcp/supabase/migrations/` se files **ek-ek karke, is hi order me** kholo, poora text copy karo, SQL Editor me paste karo, **Run** dabao. Har file ke baad "Success" aana chahiye:
 
@@ -50,6 +50,7 @@ Supabase Database + Storage  ---- tender, eligibility, documents, files, sab kuc
 | 4 | `004_requirement_history.sql` | original vs corrigendum-amended view |
 | 5 | `005_eligibility_criterion_flag.sql` | eligibility summary fix |
 | 6 | `006_file_storage.sql` | file storage (certificates, letterhead) |
+| 7 | `007_playbook_response_format.sql` | Claude ke jawab ka format aur "sab kuch record karo" rule |
 
 Check: **Table Editor** me `tenders`, `company_profile`, `playbook`, `eligibility_results` jaisi tables dikhni chahiye. **Storage** me `tender-files` bucket dikhna chahiye (private).
 

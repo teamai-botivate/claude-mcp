@@ -969,6 +969,51 @@ mcp.tool("add_note", {
   },
 });
 
+// ---- history + small updates ------------------------------------------------------
+mcp.tool("get_activity_log", {
+  description:
+    "The audit trail: what was saved or changed, when, by which tool. Use it for 'kya hua / history / kisne kya kiya'. " +
+    "Optional tender_id filter; newest first. Times are India time.",
+  inputSchema: z.object({
+    tender_id: z.string().optional(),
+    limit: z.number().int().positive().max(200).optional(),
+  }),
+  handler: async ({ tender_id, limit }: { tender_id?: string; limit?: number }) => {
+    let q = db.from("activity_log").select("at, actor, tool, tender_id, summary")
+      .order("at", { ascending: false }).limit(limit ?? 40);
+    if (tender_id) q = q.eq("tender_id", tender_id);
+    const { data, error } = await q;
+    if (error) return fail(error.message);
+    return text((data ?? []).map((r: Json) => ({ when: ist(r.at), by: r.actor, action: r.tool, tender: r.tender_id, what: r.summary })));
+  },
+});
+
+mcp.tool("update_sample_items", {
+  description:
+    "Mark documents / equipment to carry for the sample display as ready or not ready (match by exact name or item id). " +
+    "Use when the user says an item is packed / ready.",
+  inputSchema: z.object({
+    tender_id: z.string(),
+    updates: z.array(z.object({
+      id: z.string().optional(), name: z.string().optional(),
+      ready: z.boolean(),
+    })).min(1).max(60),
+  }),
+  handler: async ({ tender_id, updates }: Json) => {
+    const { data: rows } = await db.from("sample_carry_items").select("id, name").eq("tender_id", tender_id);
+    if (!rows?.length) return fail(`No sample items saved for '${tender_id}'. Use save_sample_info first.`);
+    const results: Json[] = [];
+    for (const u of updates as Json[]) {
+      const row = rows.find((r) => (u.id && r.id === u.id) || (u.name && r.name === u.name));
+      if (!row) { results.push({ ref: u.id ?? u.name, ok: false, error: "no such item (use exact name or id)" }); continue; }
+      const { error } = await db.from("sample_carry_items").update({ ready: u.ready }).eq("id", row.id);
+      results.push(error ? { ref: row.name, ok: false, error: error.message } : { ref: row.name, ok: true, ready: u.ready });
+    }
+    await logActivity("update_sample_items", tender_id, `${results.filter((r) => r.ok).length}/${results.length} updated`);
+    return text({ results });
+  },
+});
+
 // ---- files (Supabase Storage) ---------------------------------------------------
 const BUCKET = "tender-files";
 const safeName = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-120) || "file";
@@ -1097,6 +1142,9 @@ INTENT -> ACTION (examples, not exhaustive):
 
 ASK WHEN UNSURE: if the user's request could mean different tenders, packages or actions, if a needed fact is missing (which tender? which package? is the fee applicable? which company document?), or if two sources disagree, ask ONE short clarifying question (offer the likely options) instead of guessing. If a tender PDF is attached without saying what to do, assume "process this tender" and say so. If only one tender exists, assume it.
 CONFIRM BEFORE: overwriting or replacing data that already exists, marking something Ready/Not Applicable, or anything that is hard to undo. Reading and adding are fine without asking.
+
+FORMAT (every reply): one bold summary line first; short ## sections; a TABLE for any list of more than 3 items; fixed status words (Pass / Fail / Under Review; Ready / Missing / Not Applicable) in bold; dates like "16 Dec 2026, 05:00 pm IST"; money like "Rs 2,50,00,000 (Rs 2.5 Cr)"; page numbers like (p.32); then "Open items" (HIGH / MEDIUM / LOW) and ONE clear "Next step". No walls of text.
+RECORD EVERYTHING: the database is the only memory and the only screen. Save every fact, decision, answer or file the user gives in the same turn (use add_note when there is no field, e.g. a decision or a phone-call result). End each reply that changed data with a short "Recorded:" list. For "kya hua / history" read get_activity_log / get_tender_overview, never answer from memory.
 
 FILES: a file attached in the chat cannot be read by the server. To store a real file (certificate, tender PDF, letterhead, logo, signature, stamp) call request_file_upload and give the user the link ("is link ko kholo aur file chuno"); in Claude Code you may run the returned curl command with the local path. To give the user a file back (or send it onward) call get_file_link. Always register the document first (add_company_document) and then attach the file.
 

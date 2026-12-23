@@ -7,7 +7,7 @@ Tum (Claude) is repo ko ek client ke liye setup kar rahe ho. User business perso
 - **Secret / API key / service-role key / database password kabhi chat me print mat karo.** Secret ko file me ya environment variable me rakho, user ko sirf "ban gaya" batao. Agar user ko secret dikhana zaroori ho to bolo ki wo khud password manager me save kare.
 - Kuch bhi delete / overwrite karne se pehle poochho. Sirf **naye, khaali** Supabase project me kaam karo; agar user ke paas purane projects dikhen to confirm karo ki kaunsa project use karna hai.
 - Har step ke baad verify karo (neeche "Check" likha hai). Fail ho to error padho, sudhaar ke baad dobara karo.
-- Migrations ka order badalna mat: 001, 002, 003, 004, 005, 006.
+- Migrations ka order badalna mat: 001, 002, 003, 004, 005, 006, 007.
 
 ## Checklist
 
@@ -22,7 +22,7 @@ Tum (Claude) is repo ko ek client ke liye setup kar rahe ho. User business perso
 - Check: `supabase projects list` me project dikhe.
 
 ### 2. Database (migrations)
-- [ ] `supabase/migrations/` ki 6 files ko order me chalao. Tareeka (dono me se koi):
+- [ ] `supabase/migrations/` ki 7 files ko order me chalao. Tareeka (dono me se koi):
   - Supabase MCP connector ho to `apply_migration`; ya
   - `supabase db push`; ya
   - User ko SQL Editor me ek-ek file paste karne ko batao.
@@ -35,7 +35,7 @@ Tum (Claude) is repo ko ek client ke liye setup kar rahe ho. User business perso
 ### 4. Server deploy
 - [ ] `supabase functions deploy tender-mcp --no-verify-jwt` (repo root se, ya `--project-ref <REF>` ke saath).
 - Check: `https://<REF>.supabase.co/functions/v1/tender-mcp/health` → `{"ok":true}`.
-- Check: MCP `initialize` aur `tools/list` chalao — 29 tools dikhne chahiye (get_playbook ... request_file_upload, get_file_link).
+- Check: MCP `initialize` aur `tools/list` chalao — 31 tools dikhne chahiye (get_playbook ... get_activity_log, update_sample_items, request_file_upload, get_file_link).
 
 ### 5. Claude ko connect karo
 MCP URL: `https://<REF>.supabase.co/functions/v1/tender-mcp/<SECRET>/mcp` (user ko mat dikhao; seedha command me use karo).
